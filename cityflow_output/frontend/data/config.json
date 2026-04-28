@@ -1,0 +1,36 @@
+{
+  "interval": 1,
+  "seed": 42,
+  "dir": ".",
+  "roadnetFile": "roadnet.json",
+  "flowFile": "flow.json",
+  "rlTrafficLight": true,
+  "laneChange": false,
+  "gui": false,
+  "saveReplay": true,
+  "replayLogFile": "replay.txt",
+  "roadnetLogFile": "roadnet_log.json",
+  "threadNum": 4,
+  "end": 3600,
+  "simulation": {
+    "total_steps": 3600,
+    "peak_hour_start": 32400,
+    "peak_hour_end": 36000,
+    "time_window": {
+      "start": "09:00",
+      "end": "10:00",
+      "description": "Peak hour traffic analysis"
+    }
+  },
+  "gat_model": {
+    "num_heads": 8,
+    "hidden_dim": 64,
+    "attention_layers": 1
+  },
+  "data_files": {
+    "roadnet": "roadnet_log.json",
+    "baseline_replay": "baseline_replay.json",
+    "gat_replay": "gat_replay.json",
+    "gat_attention": "gat_attention.json"
+  }
+}

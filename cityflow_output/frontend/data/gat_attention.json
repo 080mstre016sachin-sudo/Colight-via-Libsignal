@@ -1,0 +1,5 @@
+{
+  "simulation_type": "gat_attention",
+  "num_heads": 8,
+  "attention_weights": []
+}

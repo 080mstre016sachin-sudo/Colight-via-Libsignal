@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-04-25T00:20:09.382129",
+  "status": "ready",
+  "files": {
+    "config.json": {
+      "exists": true,
+      "size_bytes": 838,
+      "size_mb": 0.0
+    },
+    "roadnet.json": {
+      "exists": true,
+      "size_bytes": 107201,
+      "size_mb": 0.1
+    },
+    "flow.json": {
+      "exists": true,
+      "size_bytes": 23151443,
+      "size_mb": 22.08
+    },
+    "replay.txt": {
+      "exists": true,
+      "size_bytes": 4836900,
+      "size_mb": 4.61
+    }
+  },
+  "statistics": {
+    "total_vehicles": 31283,
+    "total_intersections": 70,
+    "total_road_links": 138
+  }
+}

@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CityFlow Digital Twin Visualization - Kandevtasthan-Pulchowk Corridor</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.4.2/pixi.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #ffffff;
+            overflow: hidden;
+        }
+        
+        #main-container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        #visualization-panel {
+            flex: 1;
+            position: relative;
+        }
+        
+        #control-panel {
+            width: 350px;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border-left: 1px solid #333;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        #status-bar {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            backdrop-filter: blur(10px);
+            min-width: 300px;
+            z-index: 100;
+        }
+        
+        #mode-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+        
+        .mode-button {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            margin: 3px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        
+        .mode-button:hover {
+            background: #1976D2;
+            transform: translateY(-1px);
+        }
+        
+        .mode-button.active {
+            background: #4CAF50;
+            box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+        }
+        
+        .section {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+        
+        .section h3 {
+            margin-bottom: 15px;
+            color: #4CAF50;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .metric {
+            margin: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .metric-label {
+            color: #ccc;
+            font-size: 13px;
+        }
+        
+        .metric-value {
+            color: #4CAF50;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .control-button {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .control-button:hover {
+            background: #1976D2;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+        }
+        
+        .control-button.active {
+            background: #4CAF50;
+        }
+        
+        .control-button.danger {
+            background: #f44336;
+        }
+        
+        .control-button.danger:hover {
+            background: #d32f2f;
+        }
+        
+        .slider-container {
+            margin: 15px 0;
+        }
+        
+        .slider-label {
+            font-size: 13px;
+            color: #ccc;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #333;
+            outline: none;
+            border-radius: 3px;
+            appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #4CAF50;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #45a049;
+            transform: scale(1.1);
+        }
+        
+        .attention-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .attention-high { 
+            background: #ff4444; 
+            box-shadow: 0 0 8px rgba(255, 68, 68, 0.6); 
+        }
+        .attention-medium { 
+            background: #ffaa00; 
+            box-shadow: 0 0 8px rgba(255, 170, 0, 0.6); 
+        }
+        .attention-low { 
+            background: #44ff44; 
+            box-shadow: 0 0 8px rgba(68, 255, 68, 0.6); 
+        }
+        
+        .intersection-label {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 10;
+            border: 1px solid #333;
+        }
+        
+        #loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #333;
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        .loading-text {
+            color: #ccc;
+            font-size: 16px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .file-picker {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #333;
+            border-radius: 4px;
+        }
+        
+        .file-picker select {
+            width: 100%;
+            padding: 8px;
+            background: #333;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        
+        .time-window-display {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid #4CAF50;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .performance-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .performance-good { background: #4CAF50; }
+        .performance-medium { background: #FF9800; }
+        .performance-poor { background: #f44336; }
+        
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+        
+        .upload-status {
+            background: rgba(255, 152, 0, 0.1);
+            border: 1px solid #2196F3;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-size: 12px;
+            text-align: center;
+        }
+        
+        .upload-status.success {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid #4CAF50;
+            color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <div id="main-container">
+        <div id="visualization-panel">
+            <div id="canvas-container"></div>
+            
+            <div id="status-bar">
+                <h4 style="margin: 0 0 10px 0; color: #4CAF50;">Digital Twin Status</h4>
+                <div class="metric">
+                    <span class="metric-label">Simulation Step:</span>
+                    <span class="metric-value" id="sim-step">0 / 3600</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Active Vehicles:</span>
+                    <span class="metric-value" id="active-vehicles">0</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Current Time:</span>
+                    <span class="metric-value" id="sim-time">09:00:00</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Avg Speed (km/h):</span>
+                    <span class="metric-value" id="avg-speed">0</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Total Queue:</span>
+                    <span class="metric-value" id="queue-length">0</span>
+                </div>
+            </div>
+            
+            <div id="mode-toggle">
+                <button class="mode-button active" id="baseline-mode" onclick="setMode('baseline')">Baseline</button>
+                <button class="mode-button" id="gat-mode" onclick="setMode('gat')">GAT Optimized</button>
+            </div>
+        </div>
+        
+        <div id="control-panel">
+            <div class="section">
+                <h3>🎮 Playback Controls</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+                    <button class="control-button" id="play-btn" onclick="playSimulation()">▶ Play</button>
+                    <button class="control-button" id="pause-btn" onclick="pauseSimulation()">⏸ Pause</button>
+                    <button class="control-button" id="stop-btn" onclick="stopSimulation()">⏹ Stop</button>
+                    <button class="control-button danger" id="reset-btn" onclick="resetSimulation()">⟲ Reset</button>
+                </div>
+                
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Simulation Speed</span>
+                        <span id="speed-value">1.0x</span>
+                    </div>
+                    <input type="range" id="speed-slider" min="0.1" max="20" step="0.1" value="1">
+                </div>
+                
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Progress</span>
+                        <span id="progress-value">0%</span>
+                    </div>
+                    <input type="range" id="progress-slider" min="0" max="3600" step="1" value="0">
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>📁 Data Files</h3>
+                <div class="file-picker">
+                    <label style="font-size: 13px; color: #ccc;">Data Source:</label>
+                    <select id="data-source" onchange="changeDataSource()" style="width: 100%; padding: 8px; background: #333; color: white; border: 1px solid #555; border-radius: 4px; font-size: 13px;">
+                        <option value="auto">Auto-detect from server</option>
+                        <option value="upload">Upload custom files</option>
+                    </select>
+                </div>
+                
+                <div id="upload-section" style="display: none;">
+                    <div class="upload-status" id="upload-status">
+                        <strong>📁 Upload Status:</strong> Ready to upload files
+                    </div>
+                    
+                    <div class="file-picker">
+                        <label style="font-size: 13px; color: #ccc;">Config File:</label>
+                        <input type="file" id="config-file" accept=".json" class="file-input" style="width: 100%; padding: 8px; background: #333; color: white; border: 1px solid #555; border-radius: 4px; font-size: 13px; margin-top: 10px;">
+                    </div>
+                    
+                    <div class="file-picker">
+                        <label style="font-size: 13px; color: #ccc;">Replay File:</label>
+                        <input type="file" id="replay-file" accept=".json,.txt" class="file-input" style="width: 100%; padding: 8px; background: #333; color: white; border: 1px solid #555; border-radius: 4px; font-size: 13px; margin-top: 10px;">
+                    </div>
+                    
+                    <button class="control-button" onclick="uploadFiles()" style="margin-top: 10px;">📥 Upload Files</button>
+                </div>
+                
+                <div class="time-window-display">
+                    🕐 Peak Hour: 09:00 - 10:00 AM
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>🧠 GAT Attention Analysis</h3>
+                <div id="gat-weights">
+                    <div class="metric">
+                        <span class="metric-label">Attention Mode:</span>
+                        <span class="metric-value">
+                            <span class="performance-indicator performance-good"></span>
+                            Active
+                        </span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Head Count:</span>
+                        <span class="metric-value">8 heads</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Coordination Score:</span>
+                        <span class="metric-value" id="coordination-score">0.00</span>
+                    </div>
+                </div>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color attention-high"></div>
+                        <span>High Attention</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color attention-medium"></div>
+                        <span>Medium Attention</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color attention-low"></div>
+                        <span>Low Attention</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>🔧 Visualization Options</h3>
+                <div style="margin: 10px 0;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="show-vehicles" checked onchange="toggleVehicles()">
+                        <span style="font-size: 13px; color: #ccc;">Show Vehicles</span>
+                    </label>
+                </div>
+                <div style="margin: 10px 0;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="show-attention" checked onchange="toggleAttention()">
+                        <span style="font-size: 13px; color: #ccc;">Show GAT Attention</span>
+                    </label>
+                </div>
+                <div style="margin: 10px 0;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="show-labels" checked onchange="toggleLabels()">
+                        <span style="font-size: 13px; color: #ccc;">Show Intersection Labels</span>
+                    </label>
+                </div>
+                <div style="margin: 10px 0;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="show-queues" checked onchange="toggleQueues()">
+                        <span style="font-size: 13px; color: #ccc;">Show Queue Indicators</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>📊 Performance Metrics</h3>
+                <div class="metric">
+                    <span class="metric-label">Frame Rate:</span>
+                    <span class="metric-value" id="fps">60 FPS</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Render Time:</span>
+                    <span class="metric-value" id="render-time">0 ms</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Memory Usage:</span>
+                    <span class="metric-value" id="memory-usage">0 MB</span>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>💾 Export Options</h3>
+                <button class="control-button" onclick="exportScreenshot()">📸 Screenshot</button>
+                <button class="control-button" onclick="exportCurrentState()">📊 Export State</button>
+                <button class="control-button" onclick="openFileUpload()">📁 Upload Files</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Loading Digital Twin Visualization...</div>
+    </div>
+
+    <script>
+        class CityFlowVisualization {
+            constructor() {
+                this.app = new PIXI.Application({
+                    width: window.innerWidth - 350,
+                    height: window.innerHeight,
+                    backgroundColor: 0x1a1a2e,
+                    antialias: true,
+                    resolution: window.devicePixelRatio || 1
+                });
+                
+                this.container = document.getElementById('canvas-container');
+                this.container.appendChild(this.app.view);
+                
+                this.mode = 'baseline';
+                this.isPlaying = false;
+                this.isPaused = false;
+                this.currentStep = 0;
+                this.totalSteps = 3600;
+                this.simulationSpeed = 1.0;
+                this.lastFrameTime = 0;
+                this.dataSource = 'auto';
+                
+                this.roadnetData = null;
+                this.replayData = null;
+                this.gatAttentionData = null;
+                this.config = null;
+                this.uploadedFiles = {};
+                
+                this.roadContainer = new PIXI.Container();
+                this.intersectionContainer = new PIXI.Container();
+                this.vehicleContainer = new PIXI.Container();
+                this.attentionContainer = new PIXI.Container();
+                this.labelContainer = new PIXI.Container();
+                this.queueContainer = new PIXI.Container();
+                
+                this.app.stage.addChild(this.roadContainer);
+                this.app.stage.addChild(this.queueContainer);
+                this.app.stage.addChild(this.roadContainer);
+                this.app.stage.addChild(this.intersectionContainer);
+                this.app.stage.addChild(this.attentionContainer);
+                this.app.stage.addChild(this.vehicleContainer);
+                this.app.stage.addChild(this.labelContainer);
+                
+                this.showVehicles = true;
+                this.showAttention = true;
+                this.showLabels = true;
+                this.showQueues = true;
+                
+                this.coreIntersections = [
+                    "Kandevtasthan", "Kesharmahal", "Pulchowk_North", 
+                    "Pulchowk_South", "Thapathali"
+                ];
+                
+                this.initializeControls();
+                this.loadConfiguration();
+                
+                this.app.ticker.add(() => this.gameLoop());
+                
+                window.addEventListener('resize', () => this.handleResize());
+            }
+            
+            async loadConfiguration() {
+                try {
+                    const stored = localStorage.getItem('cityflow_uploaded_files');
+                    if (stored) {
+                        this.uploadedFiles = JSON.parse(stored);
+                        this.dataSource = 'upload';
+                        this.useUploadedFiles();
+                        return;
+                    }
+                    
+                    const response = await fetch('data/config.json');
+                    if (response.ok) {
+                        this.config = await response.json();
+                        
+                        this.totalSteps = this.config.simulation.total_steps;
+                        document.getElementById('progress-slider').max = this.totalSteps;
+                        
+                        if (this.dataSource === 'auto') {
+                            await this.loadServerData();
+                        }
+                    } else {
+                        throw new Error('Failed to load config.json from server');
+                    }
+                    
+                    document.getElementById('loading-overlay').style.display = 'none';
+                    
+                } catch (error) {
+                    console.error('Error loading configuration:', error);
+                    this.showError('Failed to load configuration. Please check data files.');
+                }
+            }
+            
+            async loadServerData() {
+                try {
+                    const [roadnetResponse, replayResponse, gatResponse] = await Promise.all([
+                        fetch('data/roadnet_log.json'),
+                        fetch('data/baseline_replay.json'),
+                        fetch('data/gat_attention.json')
+                    ]);
+                    
+                    this.roadnetData = await roadnetResponse.json();
+                    this.replayData = await replayResponse.json();
+                    this.gatAttentionData = await gatResponse.json();
+                    
+                    console.log('Data loaded successfully');
+                    this.initializeVisualization();
+                    
+                } catch (error) {
+                    console.error('Error loading server data:', error);
+                    throw error;
+                }
+            }
+            
+            useUploadedFiles() {
+                try {
+                    this.roadnetData = this.uploadedFiles.roadnet;
+                    this.replayData = this.uploadedFiles.replay;
+                    this.gatAttentionData = this.uploadedFiles.gat;
+                    this.config = this.uploadedFiles.config;
+                    
+                    if (this.config) {
+                        this.totalSteps = this.config.simulation.total_steps;
+                        document.getElementById('progress-slider').max = this.totalSteps;
+                    }
+                    
+                    this.initializeVisualization();
+                    
+                    const statusDiv = document.getElementById('upload-status');
+                    statusDiv.className = 'upload-status success';
+                    statusDiv.innerHTML = '<strong>✅ Upload Status:</strong> Files loaded successfully!';
+                    
+                } catch (error) {
+                    console.error('Error using uploaded files:', error);
+                    this.showError('Failed to use uploaded files: ' + error.message);
+                }
+            }
+            
+            initializeVisualization() {
+                if (!this.roadnetData) return;
+                
+                this.roadContainer.removeChildren();
+                this.intersectionContainer.removeChildren();
+                this.labelContainer.removeChildren();
+                
+                this.drawRoadNetwork();
+                this.drawIntersections();
+                this.drawIntersectionLabels();
+                this.updateVisualization(0);
+                
+                console.log('Visualization initialized');
+            }
+            
+            drawRoadNetwork() {
+                if (!this.roadnetData?.road_links) return;
+                
+                this.roadnetData.road_links.forEach(road => {
+                    const graphics = new PIXI.Graphics();
+                    
+                    graphics.beginFill(0x444444);
+                    graphics.drawRect(0, -road.lanes * 2, road.length, road.lanes * 4);
+                    graphics.endFill();
+                    
+                    graphics.lineStyle(1, 0xffffff, 0.3);
+                    for (let i = 1; i < road.lanes; i++) {
+                        graphics.moveTo(0, -road.lanes * 2 + i * 4);
+                        graphics.lineTo(road.length, -road.lanes * 2 + i * 4);
+                    }
+                    
+                    const fromIntersection = this.roadnetData.intersections?.find(i => i.id === road.from);
+                    const toIntersection = this.roadnetData.intersections?.find(i => i.id === road.to);
+                    
+                    if (fromIntersection && toIntersection) {
+                        graphics.x = fromIntersection.x;
+                        graphics.y = fromIntersection.y;
+                            
+                        const dx = toIntersection.x - fromIntersection.x;
+                        const dy = toIntersection.y - fromIntersection.y;
+                        graphics.rotation = Math.atan2(dy, dx);
+                    }
+                    
+                    this.roadContainer.addChild(graphics);
+                });
+            }
+            
+            drawIntersections() {
+                if (!this.roadnetData?.intersections) return;
+                
+                this.roadnetData.intersections.forEach((intersection, index) => {
+                    const graphics = new PIXI.Graphics();
+                    
+                    graphics.beginFill(0x666666);
+                    graphics.drawRect(-25, -25, 50, 50);
+                    graphics.endFill();
+                    
+                    const signalColors = [0x4CAF50, 0xFFEB3B, 0xF44336, 0xFFEB3B];
+                    for (let i = 0; i < 4; i++) {
+                        graphics.beginFill(signalColors[i]);
+                        graphics.drawCircle(-15 + i * 10, -30, 3);
+                        graphics.endFill();
+                    }
+                    
+                    graphics.x = intersection.x;
+                    graphics.y = intersection.y;
+                    
+                    this.intersectionContainer.addChild(graphics);
+                    intersection.graphics = graphics;
+                });
+            }
+            
+            drawIntersectionLabels() {
+                if (!this.roadnetData?.intersections) return;
+                
+                this.roadnetData.intersections.forEach(intersection => {
+                    const label = document.createElement('div');
+                    label.className = 'intersection-label';
+                    label.textContent = intersection.id;
+                    label.style.left = `${intersection.x - 40}px`;
+                    label.style.top = `${intersection.y - 40}px`;
+                    label.style.display = this.showLabels ? 'block' : 'none';
+                    document.getElementById('canvas-container').appendChild(label);
+                    
+                    intersection.label = label;
+                });
+            }
+            
+            updateVisualization(step) {
+                if (!this.replayData || step >= this.replayData.steps.length) return;
+                
+                const stepData = this.replayData.steps[step];
+                
+                if (stepData) {
+                    this.updateIntersectionPhases(stepData.signal_phases);
+                    
+                    if (this.showVehicles) {
+                        this.updateVehicles(stepData.active_vehicles);
+                    }
+                    
+                    if (this.showAttention && this.mode === 'gat') {
+                        this.updateGATAttention(step);
+                    }
+                    
+                    if (this.showQueues) {
+                        this.updateQueueIndicators(stepData.queue_lengths);
+                    }
+                    
+                    this.updateStatusBar(stepData);
+                }
+            }
+            
+            updateIntersectionPhases(phases) {
+                if (!this.roadnetData?.intersections) return;
+                
+                this.roadnetData.intersections.forEach((intersection, index) => {
+                    const phase = phases[index] || 0;
+                    const signalColors = [0x4CAF50, 0xFFEB3B, 0xF44336, 0xFFEB3B];
+                    
+                    for (let i = 0; i < 4; i++) {
+                        const color = (i === phase) ? signalColors[i] : 0x333333;
+                        if (intersection.graphics) {
+                            intersection.graphics.tint = color;
+                        }
+                    }
+                });
+            }
+            
+            updateVehicles(activeCount) {
+                this.vehicleContainer.removeChildren();
+                
+                for (let i = 0; i < Math.min(activeCount, 100); i++) {
+                    const graphics = new PIXI.Graphics();
+                    
+                    const vehicleType = Math.random();
+                    let color;
+                    if (vehicleType < 0.7) color = 0x4CAF50;
+                    else if (vehicleType < 0.85) color = 0xFF9800;
+                    else if (vehicleType < 0.95) color = 0x2196F3;
+                    else color = 0x9C27B0;
+                    
+                    graphics.beginFill(color);
+                    graphics.drawRect(0, 0, 8, 4);
+                    graphics.endFill();
+                    
+                    const roadIndex = Math.floor(Math.random() * (this.roadnetData?.road_links?.length || 1));
+                    const road = this.roadnetData?.road_links?.[roadIndex];
+                    
+                    if (road) {
+                        const fromIntersection = this.roadnetData.intersections?.find(i => i.id === road.from);
+                        if (fromIntersection) {
+                            graphics.x = fromIntersection.x + Math.random() * 200;
+                            graphics.y = fromIntersection.y + (Math.random() - 0.5) * 20;
+                        }
+                    }
+                    
+                    this.vehicleContainer.addChild(graphics);
+                }
+                
+                this.vehicleContainer.visible = this.showVehicles;
+            }
+            
+            updateGATAttention(step) {
+                if (!this.gatAttentionData) return;
+                
+                this.attentionContainer.removeChildren();
+                
+                const attentionEntry = this.gatAttentionData.attention_weights?.find(
+                    entry => Math.abs(entry.step - step) < 50
+                );
+                
+                if (attentionEntry) {
+                    this.drawGATConnections(attentionEntry.weights);
+                    this.updateGATPanel(attentionEntry.weights);
+                }
+            }
+            
+            drawGATConnections(attentionWeights) {
+                if (!this.roadnetData?.intersections) return;
+                
+                const intersections = this.roadnetData.intersections;
+                
+                attentionWeights.forEach((headWeights, headIndex) => {
+                    headWeights.forEach((weight, fromIndex) => {
+                        weight.forEach((toWeight, toIndex) => {
+                            if (fromIndex !== toIndex && toWeight > 0.1) {
+                                const fromIntersection = intersections[fromIndex];
+                                const toIntersection = intersections[toIndex];
+                                
+                                if (fromIntersection && toIntersection) {
+                                    const graphics = new PIXI.Graphics();
+                                    
+                                    const thickness = Math.max(1, weight * 5);
+                                    const alpha = Math.min(1, weight);
+                                    
+                                    let color;
+                                    if (weight > 0.7) color = 0xff4444;
+                                    else if (weight > 0.4) color = 0xffaa00;
+                                    else color = 0x44ff44;
+                                    
+                                    graphics.lineStyle(thickness, color, alpha);
+                                    graphics.moveTo(fromIntersection.x, fromIntersection.y);
+                                    graphics.lineTo(toIntersection.x, toIntersection.y);
+                                    
+                                    this.attentionContainer.addChild(graphics);
+                                }
+                            }
+                        });
+                    });
+                });
+            }
+            
+            updateGATPanel(attentionWeights) {
+                let totalWeight = 0;
+                let count = 0;
+                
+                attentionWeights.forEach(headWeights => {
+                    headWeights.forEach((row, fromIndex) => {
+                        row.forEach((weight, toIndex) => {
+                            if (fromIndex !== toIndex) {
+                                totalWeight += weight;
+                                count++;
+                            }
+                        });
+                    });
+                });
+                
+                const coordinationScore = count > 0 ? totalWeight / count : 0;
+                document.getElementById('coordination-score').textContent = coordinationScore.toFixed(3);
+            }
+            
+            updateQueueIndicators(queueLengths) {
+                this.queueContainer.removeChildren();
+                
+                if (!this.roadnetData?.intersections) return;
+                
+                this.roadnetData.intersections.forEach((intersection, index) => {
+                    const queueLength = queueLengths[index] || 0;
+                    
+                    if (queueLength > 0) {
+                        const graphics = new PIXI.Graphics();
+                        
+                        const barHeight = Math.min(queueLength, 50);
+                        graphics.beginFill(0xf44336, 0.7);
+                        graphics.drawRect(-30, intersection.y - 40, 60, barHeight);
+                        graphics.endFill();
+                        
+                        const text = new PIXI.Text(queueLength.toString(), {
+                            fontFamily: 'Arial',
+                            fontSize: 12,
+                            fill: 0xffffff
+                        });
+                        text.x = intersection.x - 10;
+                        text.y = intersection.y - 40 - barHeight - 15;
+                        
+                        this.queueContainer.addChild(graphics);
+                        this.queueContainer.addChild(text);
+                    }
+                });
+                
+                this.queueContainer.visible = this.showQueues;
+            }
+            
+            updateStatusBar(stepData) {
+                document.getElementById('sim-step').textContent = `${stepData.step} / ${this.totalSteps}`;
+                document.getElementById('active-vehicles').textContent = stepData.active_vehicles;
+                document.getElementById('avg-speed').textContent = stepData.avg_speed?.toFixed(1) || '0';
+                document.getElementById('queue-length').textContent = stepData.queue_lengths?.reduce((a, b) => a + b, 0) || '0';
+                
+                const totalSeconds = stepData.timestamp || 0;
+                const hours = Math.floor(totalSeconds / 3600);
+                const minutes = Math.floor((totalSeconds % 3600) / 60);
+                const seconds = totalSeconds % 60;
+                document.getElementById('sim-time').textContent = 
+                    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                const progress = (stepData.step / this.totalSteps) * 100;
+                document.getElementById('progress-value').textContent = `${progress.toFixed(1)}%`;
+                document.getElementById('progress-slider').value = stepData.step;
+            }
+            
+            initializeControls() {
+                document.getElementById('speed-slider').addEventListener('input', (e) => {
+                    this.simulationSpeed = parseFloat(e.target.value);
+                    document.getElementById('speed-value').textContent = `${this.simulationSpeed.toFixed(1)}x`;
+                });
+                
+                document.getElementById('progress-slider').addEventListener('input', (e) => {
+                    this.currentStep = parseInt(e.target.value);
+                    this.updateVisualization(this.currentStep);
+                });
+                
+                document.getElementById('data-source').addEventListener('change', (e) => {
+                    this.dataSource = e.target.value;
+                    const uploadSection = document.getElementById('upload-section');
+                    uploadSection.style.display = this.dataSource === 'upload' ? 'block' : 'none';
+                    
+                    if (this.dataSource === 'auto') {
+                        this.loadServerData();
+                    }
+                });
+            }
+            
+            gameLoop() {
+                if (this.isPlaying && !this.isPaused) {
+                    const currentTime = performance.now();
+                    const deltaTime = currentTime - this.lastFrameTime;
+                    
+                    const stepsPerFrame = Math.max(1, Math.floor(this.simulationSpeed));
+                    
+                    if (deltaTime > (1000 / 60) / stepsPerFrame) {
+                        this.currentStep += stepsPerFrame;
+                        
+                        if (this.currentStep >= this.totalSteps) {
+                            this.currentStep = this.totalSteps;
+                            this.pauseSimulation();
+                        }
+                        
+                        this.updateVisualization(this.currentStep);
+                        this.lastFrameTime = currentTime;
+                    }
+                }
+                
+                this.updatePerformanceMetrics();
+            }
+            
+            updatePerformanceMetrics() {
+                const fps = Math.round(this.app.ticker.FPS);
+                document.getElementById('fps').textContent = `${fps} FPS`;
+                
+                const renderTime = (1000 / fps).toFixed(1);
+                document.getElementById('render-time').textContent = `${renderTime} ms`;
+                
+                if (performance.memory) {
+                    const memoryMB = (performance.memory.usedJSHeapSize / 1048576).toFixed(1);
+                    document.getElementById('memory-usage').textContent = `${memoryMB} MB`;
+                }
+            }
+            
+            handleResize() {
+                this.app.renderer.resize(window.innerWidth - 350, window.innerHeight);
+            }
+            
+            showError(message) {
+                const errorDiv = document.createElement('div');
+                errorDiv.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: #f44336;
+                    color: white;
+                    padding: 20px;
+                    border-radius: 8px;
+                    z-index: 10000;
+                    max-width: 500px;
+                    text-align: center;
+                `;
+                errorDiv.innerHTML = `<h3>Error</h3><p>${message}</p>`;
+                document.body.appendChild(errorDiv);
+                
+                setTimeout(() => {
+                    document.body.removeChild(errorDiv);
+                }, 5000);
+            }
+        }
+        
+        let visualization;
+        
+        function playSimulation() {
+            if (visualization) {
+                visualization.isPlaying = true;
+                visualization.isPaused = false;
+                document.getElementById('play-btn').classList.add('active');
+                document.getElementById('pause-btn').classList.remove('active');
+            }
+        }
+        
+        function pauseSimulation() {
+            if (visualization) {
+                visualization.isPaused = true;
+                document.getElementById('pause-btn').classList.add('active');
+                document.getElementById('play-btn').classList.remove('active');
+            }
+        }
+        
+        function stopSimulation() {
+            if (visualization) {
+                visualization.isPlaying = false;
+                visualization.isPaused = false;
+                visualization.currentStep = 0;
+                visualization.updateVisualization(0);
+                document.getElementById('play-btn').classList.remove('active');
+                document.getElementById('pause-btn').classList.remove('active');
+            }
+        }
+        
+        function resetSimulation() {
+            if (visualization) {
+                visualization.currentStep = 0;
+                visualization.isPlaying = false;
+                visualization.isPaused = false;
+                visualization.updateVisualization(0);
+                document.getElementById('play-btn').classList.remove('active');
+                document.getElementById('pause-btn').classList.remove('active');
+            }
+        }
+        
+        function setMode(mode) {
+            if (visualization) {
+                visualization.mode = mode;
+                
+                document.querySelectorAll('.mode-button').forEach(btn => btn.classList.remove('active'));
+                document.getElementById(`${mode}-mode`).classList.add('active');
+                
+                if (mode === 'gat' && !visualization.gatAttentionData) {
+                    visualization.loadServerData();
+                }
+                
+                visualization.updateVisualization(visualization.currentStep);
+            }
+        }
+        
+        function changeDataSource() {
+            const source = document.getElementById('data-source').value;
+            const uploadSection = document.getElementById('upload-section');
+            uploadSection.style.display = source === 'upload' ? 'block' : 'none';
+            
+            if (source === 'auto' && visualization) {
+                visualization.dataSource = 'auto';
+                visualization.loadServerData();
+            }
+        }
+        
+        function uploadFiles() {
+            const files = {
+                config: document.getElementById('config-file').files[0],
+                roadnet: document.getElementById('replay-file').files[0],
+                gat: document.getElementById('gat-file') ? document.getElementById('gat-file').files[0] : null
+            };
+            
+            if (!files.config) {
+                alert('Please upload config.json file');
+                return;
+            }
+            
+            if (!files.roadnet) {
+                alert('Please upload replay file (replay.json or replay.txt)');
+                return;
+            }
+            
+            const loadFile = (file, type) => {
+                return new Promise((resolve, reject) => {
+                    if (!file) {
+                        resolve(null);
+                        return;
+                    }
+                    
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const content = e.target.result;
+                            
+                            if (type === 'config' || type === 'roadnet' || type === 'gat') {
+                                resolve(JSON.parse(content));
+                            } else if (type === 'replay') {
+                                if (file.name.endsWith('.json')) {
+                                    resolve(JSON.parse(content));
+                                } else if (file.name.endsWith('.txt')) {
+                                    const lines = content.split('\n');
+                                    const steps = [];
+                                    
+                                    for (let i = 0; i < lines.length; i++) {
+                                        const line = lines[i].trim();
+                                        
+                                        if (line.startsWith('#') || line === '') continue;
+                                        
+                                        const parts = line.split(',');
+                                        if (parts.length >= 5) {
+                                            steps.push({
+                                                step: parseInt(parts[0]),
+                                                timestamp: parseFloat(parts[1]),
+                                                active_vehicles: parseInt(parts[2]),
+                                                avg_speed: parseFloat(parts[3]),
+                                                queue_lengths: [parseInt(parts[4])]
+                                            });
+                                        }
+                                    }
+                                    
+                                    resolve({
+                                        steps: steps,
+                                        total_steps: steps.length,
+                                        vehicles: steps.length > 0 ? Math.max(...steps.map(s => s.active_vehicles)) : 0
+                                    });
+                                } else {
+                                    try {
+                                        resolve(JSON.parse(content));
+                                    } catch {
+                                        const lines = content.split('\n');
+                                        const steps = [];
+                                        
+                                        for (let i = 0; i < lines.length; i++) {
+                                            const line = lines[i].trim();
+                                            
+                                            if (line.startsWith('#') || line === '') continue;
+                                            
+                                            const parts = line.split(',');
+                                            if (parts.length >= 5) {
+                                                steps.push({
+                                                    step: parseInt(parts[0]),
+                                                    timestamp: parseFloat(parts[1]),
+                                                    active_vehicles: parseInt(parts[2]),
+                                                    avg_speed: parseFloat(parts[3]),
+                                                    queue_lengths: [parseInt(parts[4])]
+                                                });
+                                            }
+                                        }
+                                        
+                                        resolve({
+                                            steps: steps,
+                                            total_steps: steps.length,
+                                            vehicles: steps.length > 0 ? Math.max(...steps.map(s => s.active_vehicles)) : 0
+                                        });
+                                    }
+                                }
+                            } else {
+                                resolve(content);
+                            }
+                        } catch (error) {
+                            reject(new Error(`Failed to parse ${file.name}: ${error.message}`));
+                        }
+                    };
+                    reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+                    reader.readAsText(file);
+                });
+            };
+            
+            Promise.all([
+                loadFile(files.config, 'config'),
+                loadFile(files.roadnet, 'replay'),
+                loadFile(files.gat, 'gat')
+            ]).then(results => {
+                const uploadedFiles = {
+                    config: results[0],
+                    roadnet: results[1],
+                    replay: results[2],
+                    gat: results[3]
+                };
+                
+                localStorage.setItem('cityflow_uploaded_files', JSON.stringify(uploadedFiles));
+                
+                const statusDiv = document.getElementById('upload-status');
+                statusDiv.className = 'upload-status success';
+                statusDiv.innerHTML = '<strong>✅ Upload Status:</strong> Files loaded successfully!';
+                
+                if (visualization) {
+                    visualization.dataSource = 'upload';
+                    visualization.useUploadedFiles();
+                }
+                
+            }).catch(error => {
+                console.error('Error loading files:', error);
+                alert('Error loading files: ' + error.message);
+            });
+        }
+        
+        function toggleVehicles() {
+            if (visualization) {
+                visualization.showVehicles = document.getElementById('show-vehicles').checked;
+                visualization.vehicleContainer.visible = visualization.showVehicles;
+            }
+        }
+        
+        function toggleAttention() {
+            if (visualization) {
+                visualization.showAttention = document.getElementById('show-attention').checked;
+                visualization.attentionContainer.visible = visualization.showAttention;
+            }
+        }
+        
+        function toggleLabels() {
+            if (visualization) {
+                visualization.showLabels = document.getElementById('show-labels').checked;
+                document.querySelectorAll('.intersection-label').forEach(label => {
+                    label.style.display = visualization.showLabels ? 'block' : 'none';
+                });
+            }
+        }
+        
+        function toggleQueues() {
+            if (visualization) {
+                visualization.showQueues = document.getElementById('show-queues').checked;
+                visualization.queueContainer.visible = visualization.showQueues;
+            }
+        }
+        
+        function exportScreenshot() {
+            if (visualization) {
+                const canvas = visualization.app.view;
+                canvas.toBlob((blob) => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `cityflow_screenshot_${new Date().toISOString()}.png`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                });
+            }
+        }
+        
+        function exportCurrentState() {
+            if (visualization && visualization.replayData) {
+                const currentStep = visualization.currentStep;
+                const stepData = visualization.replayData.steps[currentStep];
+                
+                const exportData = {
+                    timestamp: new Date().toISOString(),
+                    mode: visualization.mode,
+                    step: currentStep,
+                    data: stepData
+                };
+                
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `cityflow_state_${new Date().toISOString()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+        }
+        
+        function openFileUpload() {
+            window.open('file_upload.html', '_blank');
+        }
+        
+        window.addEventListener('load', () => {
+            visualization = new CityFlowVisualization();
+        });
+    </script>
+</body>
+</html>

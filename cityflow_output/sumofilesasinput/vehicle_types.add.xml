@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<additional>
+    <!-- Vehicle type definitions for Bus, Car, and Motorcycle -->
+    <!-- These definitions prevent teleport-edge issues by setting realistic parameters -->
+    <!-- Bus: length=12m, max speed ~60 km/h (16.7 m/s), slower acceleration -->
+    <vType id="bus" vClass="bus" length="12.0" width="2.5" maxSpeed="15.0" accel="1.1" decel="12.0" emergencyDecel="14.0" sigma="0.4" minGap="2.5" tau="1.2" latAlignment="compact" lcAssertive="0.4" lcPushy="0.0" jmDriveAfterYellowTime="3.0" jmIgnoreKeepClearTime="60.0" color="0,102,204"/>
+    
+    <!-- Car: length=4.8m, max speed ~65 km/h (18.0 m/s), standard acceleration -->
+    <vType id="car" vClass="passenger" length="4.8" width="1.8" maxSpeed="15.5" accel="2.2" decel="12.0" emergencyDecel="14.0" sigma="0.4" minGap="1.8" latAlignment="compact" tau="1.2" lcAssertive="0.5" lcPushy="0.0" jmDriveAfterYellowTime="3.0" jmIgnoreKeepClearTime="60.0" color="80,80,80"/>
+    
+    <!-- Motorcycle: length=2.1m, max speed ~58 km/h (16.0 m/s), higher acceleration -->
+    <vType id="motorcycle" vClass="motorcycle" length="2.1" width="0.8" maxSpeed="13.5" accel="2.4" decel="14.0" emergencyDecel="16.0" sigma="0.5" minGap="0.7" latAlignment="center" minGapLat="0.7" tau="1.0" lcAssertive="0.4" lcPushy="0.0" jmDriveAfterYellowTime="3.0" jmIgnoreKeepClearTime="60.0" color="204,102,0"/>
+</additional>

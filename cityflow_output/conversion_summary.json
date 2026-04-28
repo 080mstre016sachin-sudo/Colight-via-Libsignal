@@ -1,0 +1,37 @@
+{
+  "roadnet_file": "cityflow_output\\roadnet.json",
+  "flow_file": "cityflow_output\\flow.json",
+  "config_file": "cityflow_output\\config.json",
+  "adjacency_matrix_shape": [
+    3,
+    3
+  ],
+  "gpu_config": {
+    "device": "cuda:0",
+    "batch_size": 32,
+    "num_workers": 4,
+    "pin_memory": true,
+    "prefetch_factor": 2,
+    "cuda_memory_fraction": 0.8,
+    "gpu_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "gpu_memory": 6.438780928
+  },
+  "artifacts": {
+    "roadnet_log_file": "cityflow_output\\roadnet_log.json",
+    "frontend_config_file": "cityflow_output\\frontend\\data\\config.json",
+    "baseline_replay_file": "cityflow_output\\frontend\\data\\baseline_replay.json",
+    "gat_replay_file": "cityflow_output\\frontend\\data\\gat_replay.json",
+    "gat_attention_file": "cityflow_output\\frontend\\data\\gat_attention.json",
+    "replay_file": "cityflow_output\\replay.txt"
+  },
+  "statistics": {
+    "total_vehicles": 31283,
+    "core_intersections": 0,
+    "virtual_nodes": 67,
+    "signalized_intersections": 3,
+    "conversion_time": 13.699726
+  },
+  "conversion_time": 13.699726,
+  "success": true
+}

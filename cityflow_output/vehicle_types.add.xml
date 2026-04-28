@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<additionalFile>
+    <!-- Vehicle Type Definitions for CityFlow/CoLight -->
+    <!-- Vehicle types match flow.json: car, bus, motorcycle, truck -->
+    
+    <!-- Car Type -->
+    <vType id="car" vClass="passenger">
+        <length value="4.8"/>
+        <width value="1.8"/>
+        <height value="1.5"/>
+        <minGap value="2.5"/>
+        <maxSpeed value="13.89"/>
+        <accel value="2.6"/>
+        <decel value="4.5"/>
+        <sigma value="0.5"/>
+        <speedFactor value="1.0"/>
+        <speedDev value="0.1"/>
+        <actionStepLength value="0.1"/>
+        <jmDriveAfterRedTime value="0.0"/>
+        <jmDriveAfterYellowTime value="0.0"/>
+        <jmDriveAfterGreenTime value="0.0"/>
+        <jmIgnoreJunctionKeepClear value="1.0"/>
+        <jmIgnoreStopTime value="0.0"/>
+        <jmIgnoreMinorSpeed value="0.0"/>
+        <jmIgnoreMinorAll value="0.0"/>
+        <jmIgnoreFoeProb value="0.0"/>
+        <jmIgnoreFoeSpeed value="0.0"/>
+        <jmTimeToCrossline value="0.0"/>
+    </vType>
+    
+    <!-- Bus Type -->
+    <vType id="bus" vClass="bus">
+        <length value="12.0"/>
+        <width value="2.5"/>
+        <height value="3.5"/>
+        <minGap value="3.0"/>
+        <maxSpeed value="11.11"/>
+        <accel value="1.5"/>
+        <decel value="3.0"/>
+        <sigma value="0.5"/>
+        <speedFactor value="0.9"/>
+        <speedDev value="0.1"/>
+        <actionStepLength value="0.1"/>
+        <personCapacity value="50"/>
+        <boardingDuration value="2.0"/>
+    </vType>
+    
+    <!-- Motorcycle Type -->
+    <vType id="motorcycle" vClass="motorcycle">
+        <length value="2.0"/>
+        <width value="0.8"/>
+        <height value="1.2"/>
+        <minGap value="1.5"/>
+        <maxSpeed value="16.67"/>
+        <accel value="3.5"/>
+        <decel value="5.0"/>
+        <sigma value="0.6"/>
+        <speedFactor value="1.1"/>
+        <speedDev value="0.15"/>
+        <actionStepLength value="0.1"/>
+    </vType>
+    
+    <!-- Truck Type -->
+    <vType id="truck" vClass="truck">
+        <length value="10.0"/>
+        <width value="2.5"/>
+        <height value="3.0"/>
+        <minGap value="3.5"/>
+        <maxSpeed="8.33"/>
+        <accel value="1.0"/>
+        <decel value="2.5"/>
+        <sigma value="0.4"/>
+        <speedFactor value="0.8"/>
+        <speedDev value="0.1"/>
+        <actionStepLength value="0.1"/>
+    </vType>
+</additionalFile>

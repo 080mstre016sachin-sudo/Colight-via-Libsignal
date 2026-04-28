@@ -1,0 +1,54 @@
+{
+  "simulation": {
+    "total_steps": 3600,
+    "peak_hour_start": 32400,
+    "peak_hour_end": 36000,
+    "time_window": {
+      "start": "09:00",
+      "end": "10:00",
+      "description": "Peak hour traffic analysis"
+    }
+  },
+  "intersections": {
+    "count": 5,
+    "names": [
+      "Kandevtasthan",
+      "Kesharmahal",
+      "Pulchowk_North",
+      "Pulchowk_South",
+      "Thapathali"
+    ],
+    "phases": 4,
+    "lanes_per_intersection": 12
+  },
+  "gat_model": {
+    "num_heads": 8,
+    "hidden_dim": 64,
+    "attention_layers": 1
+  },
+  "data_files": {
+    "roadnet": "roadnet_log.json",
+    "baseline_replay": "baseline_replay.json",
+    "gat_replay": "gat_replay.json",
+    "gat_attention": "gat_attention.json"
+  },
+  "visualization": {
+    "vehicle_colors": {
+      "car": "#4CAF50",
+      "bus": "#FF9800",
+      "motorcycle": "#2196F3",
+      "truck": "#9C27B0"
+    },
+    "phase_colors": [
+      "#4CAF50",
+      "#FFEB3B",
+      "#F44336",
+      "#FFEB3B"
+    ],
+    "attention_colors": {
+      "high": "#ff4444",
+      "medium": "#ffaa00",
+      "low": "#44ff44"
+    }
+  }
+}

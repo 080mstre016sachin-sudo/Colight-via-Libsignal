@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CityFlow Simulator with File Upload</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); 
+            color: white; 
+            height: 100vh;
+            overflow: hidden;
+        }
+        .main-container {
+            display: flex;
+            height: 100vh;
+        }
+        .left-panel {
+            width: 350px;
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            overflow-y: auto;
+            border-right: 2px solid #333;
+            flex-shrink: 0;
+        }
+        .center-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .simulator-container {
+            flex: 1;
+            position: relative;
+            background: #0a0a0a;
+        }
+        .simulator-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #4CAF50;
+        }
+        h2 {
+            font-size: 18px;
+            margin: 15px 0 10px 0;
+            color: #2196F3;
+        }
+        .upload-section { 
+            background: rgba(255,255,255,0.1); 
+            padding: 20px; 
+            border-radius: 12px; 
+            margin: 15px 0; 
+            border: 1px solid #333;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+        }
+        .file-input { 
+            width: 100%; 
+            padding: 10px; 
+            margin: 8px 0; 
+            background: #333; 
+            color: white; 
+            border: 1px solid #555; 
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        .file-input label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        .button { 
+            background: #4CAF50; 
+            color: white; 
+            padding: 10px 20px; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer;
+            margin: 5px 2px;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            width: calc(50% - 6px);
+        }
+        .button:hover { 
+            background: #45a049; 
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(76,175,80,0.3);
+        }
+        .button-full {
+            width: 100%;
+        }
+        .status { 
+            padding: 12px; 
+            margin: 10px 0; 
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .success { 
+            background: rgba(76,175,80,0.2); 
+            border: 1px solid #4CAF50; 
+            color: #4CAF50;
+        }
+        .error { 
+            background: rgba(244,67,54,0.2); 
+            border: 1px solid #f44336; 
+            color: #f44336;
+        }
+        .file-list { 
+            background: rgba(255,255,255,0.05); 
+            padding: 15px; 
+            border-radius: 8px; 
+            margin: 10px 0;
+            border: 1px solid #444;
+        }
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 12px;
+        }
+        .file-name {
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        .file-size {
+            color: #ccc;
+        }
+        .instructions {
+            background: rgba(33,150,243,0.1);
+            padding: 12px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #2196F3;
+            font-size: 12px;
+        }
+        .simulator-header {
+            background: rgba(0,0,0,0.5);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #333;
+        }
+        .simulator-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        .simulator-controls {
+            display: flex;
+            gap: 10px;
+        }
+        .control-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .control-btn:hover {
+            background: #1976D2;
+        }
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            color: #666;
+            font-size: 18px;
+        }
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Left Panel: File Upload -->
+        <div class="left-panel">
+            <h1>🚀 CityFlow Simulator</h1>
+            
+            <div class="instructions">
+                <strong>📋 Instructions:</strong>
+                <ul style="margin-left: 20px; margin-top: 5px;">
+                    <li>Upload simulation files below</li>
+                    <li>Click "Load & Start Simulator"</li>
+                    <li>Simulator runs in center panel</li>
+                </ul>
+            </div>
+            
+            <div class="upload-section">
+                <h2>📁 Upload Files</h2>
+                
+                <div class="file-input">
+                    <label>Config (config.json):</label>
+                    <input type="file" id="config-file" accept=".json">
+                </div>
+                
+                <div class="file-input">
+                    <label>Roadnet (roadnet.json):</label>
+                    <input type="file" id="roadnet-file" accept=".json">
+                </div>
+                
+                <div class="file-input">
+                    <label>Replay (replay.json/.txt):</label>
+                    <input type="file" id="replay-file" accept=".json,.txt">
+                </div>
+                
+                <div class="file-input">
+                    <label>GAT Attention (optional):</label>
+                    <input type="file" id="gat-file" accept=".json">
+                </div>
+                
+                <div style="margin-top: 15px;">
+                    <button class="button button-full" onclick="loadFiles()">📥 Load Files</button>
+                    <button class="button button-full" onclick="startSimulator()">▶️ Load & Start Simulator</button>
+                    <button class="button button-full" onclick="clearFiles()">🗑️ Clear Files</button>
+                </div>
+            </div>
+            
+            <div id="status" class="status" style="display: none;"></div>
+            
+            <div id="file-list" class="file-list" style="display: none;">
+                <h2>� Loaded Files</h2>
+                <div id="file-details"></div>
+            </div>
+        </div>
+        
+        <!-- Center Panel: Simulator -->
+        <div class="center-panel">
+            <div class="simulator-header">
+                <div class="simulator-title">🌐 CityFlow Visualization</div>
+                <div class="simulator-controls">
+                    <button class="control-btn" onclick="reloadSimulator()">🔄 Reload</button>
+                    <button class="control-btn" onclick="useDefaultFiles()">📁 Use Default Files</button>
+                </div>
+            </div>
+            <div class="simulator-container">
+                <div id="empty-state" class="empty-state">
+                    <div class="empty-state-icon">🎮</div>
+                    <div>Upload files and click "Load & Start Simulator"</div>
+                </div>
+                <iframe id="simulator-frame" class="simulator-iframe" style="display: none;"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let loadedFiles = {};
+        let uploadedData = {};
+        
+        function showStatus(message, isError = false) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.style.display = 'block';
+            statusDiv.className = 'status ' + (isError ? 'error' : 'success');
+            statusDiv.innerHTML = message;
+            
+            if (!isError) {
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                }, 3000);
+            }
+        }
+        
+        function loadFiles() {
+            const files = {
+                config: document.getElementById('config-file').files[0],
+                roadnet: document.getElementById('roadnet-file').files[0],
+                replay: document.getElementById('replay-file').files[0],
+                gat: document.getElementById('gat-file').files[0]
+            };
+            
+            if (!files.config) {
+                showStatus('❌ Please upload config.json', true);
+                return;
+            }
+            
+            if (!files.roadnet) {
+                showStatus('❌ Please upload roadnet.json', true);
+                return;
+            }
+            
+            if (!files.replay) {
+                showStatus('❌ Please upload replay file', true);
+                return;
+            }
+            
+            showStatus('🔄 Loading files...', false);
+            
+            Promise.all([
+                loadFile(files.config, 'config'),
+                loadFile(files.roadnet, 'roadnet'),
+                loadFile(files.replay, 'replay'),
+                loadFile(files.gat, 'gat')
+            ]).then(results => {
+                loadedFiles = {
+                    config: results[0],
+                    roadnet: results[1],
+                    replay: results[2],
+                    gat: results[3] || null
+                };
+                
+                uploadedData = {
+                    config: results[0],
+                    roadnet: results[1],
+                    replay: results[2],
+                    gat: results[3] || null
+                };
+                
+                showFileList();
+                showStatus('✅ Files loaded! Click "Load & Start Simulator"');
+                
+                localStorage.setItem('cityflow_uploaded_files', JSON.stringify(uploadedData));
+                localStorage.setItem('cityflow_use_uploaded', 'true');
+                
+            }).catch(error => {
+                showStatus('❌ Error: ' + error.message, true);
+            });
+        }
+        
+        function loadFile(file, type) {
+            return new Promise((resolve, reject) => {
+                if (!file) {
+                    resolve(null);
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const content = e.target.result;
+                        
+                        if (type === 'config' || type === 'roadnet' || type === 'gat') {
+                            resolve(JSON.parse(content));
+                        } else if (type === 'replay') {
+                            if (file.name.endsWith('.json')) {
+                                resolve(JSON.parse(content));
+                            } else if (file.name.endsWith('.txt')) {
+                                resolve(parseReplayTxt(content));
+                            } else {
+                                try {
+                                    resolve(JSON.parse(content));
+                                } catch {
+                                    resolve(parseReplayTxt(content));
+                                }
+                            }
+                        } else {
+                            resolve(content);
+                        }
+                    } catch (error) {
+                        reject(new Error(`Failed to parse ${file.name}: ${error.message}`));
+                    }
+                };
+                reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+                reader.readAsText(file);
+            });
+        }
+        
+        function parseReplayTxt(content) {
+            const lines = content.split('\n');
+            const steps = [];
+
+            let detectedFormat = 'unknown';
+            for (const raw of lines) {
+                const line = raw.trim();
+                if (!line || line.startsWith('#')) continue;
+                const parts = line.split(',');
+                if (parts.length >= 5 && !Number.isNaN(parseFloat(parts[0])) && !Number.isNaN(parseFloat(parts[1]))) {
+                    detectedFormat = 'step';
+                } else {
+                    detectedFormat = 'vehicle';
+                }
+                break;
+            }
+
+            if (detectedFormat === 'step') {
+                for (const raw of lines) {
+                    const line = raw.trim();
+                    if (!line || line.startsWith('#')) continue;
+
+                    const parts = line.split(',');
+                    if (parts.length >= 5) {
+                        const step = parseInt(parts[0], 10);
+                        const timestamp = parseFloat(parts[1]);
+                        const activeVehicles = parseInt(parts[2], 10);
+                        const avgSpeed = parseFloat(parts[3]);
+                        const queueValue = parseInt(parts[4], 10);
+                        if (Number.isNaN(step) || Number.isNaN(timestamp) || Number.isNaN(activeVehicles)) {
+                            continue;
+                        }
+
+                        steps.push({
+                            step,
+                            timestamp,
+                            active_vehicles: activeVehicles,
+                            avg_speed: Number.isNaN(avgSpeed) ? 0 : avgSpeed,
+                            queue_lengths: [Number.isNaN(queueValue) ? 0 : queueValue],
+                            signal_phases: [step % 4]
+                        });
+                    }
+                }
+            } else {
+                const departures = {};
+                let maxDepart = 0;
+
+                for (const raw of lines) {
+                    const line = raw.trim();
+                    if (!line || line.startsWith('#')) continue;
+
+                    const parts = line.split(',');
+                    if (parts.length >= 3) {
+                        const depart = Math.max(0, Math.floor(parseFloat(parts[2]) || 0));
+                        departures[depart] = (departures[depart] || 0) + 1;
+                        if (depart > maxDepart) {
+                            maxDepart = depart;
+                        }
+                    }
+                }
+
+                const totalSteps = Math.max(3600, maxDepart + 300);
+                const avgTrip = 180;
+                const departureSeries = new Array(totalSteps).fill(0);
+                const arrivalSeries = new Array(totalSteps).fill(0);
+
+                Object.entries(departures).forEach(([departStr, count]) => {
+                    const depart = parseInt(departStr, 10);
+                    departureSeries[depart] += count;
+                    arrivalSeries[Math.min(totalSteps - 1, depart + avgTrip)] += count;
+                });
+
+                let active = 0;
+                for (let step = 0; step < totalSteps; step++) {
+                    active += departureSeries[step];
+                    active = Math.max(0, active - arrivalSeries[step]);
+                    steps.push({
+                        step,
+                        timestamp: step,
+                        active_vehicles: active,
+                        avg_speed: Math.max(5, 25 - active / 200),
+                        queue_lengths: [Math.floor(active / 20)],
+                        signal_phases: [Math.floor(step / 40) % 4]
+                    });
+                }
+            }
+            
+            return {
+                steps: steps,
+                total_steps: steps.length,
+                vehicles: steps.length > 0 ? Math.max(...steps.map(s => s.active_vehicles)) : 0
+            };
+        }
+        
+        function showFileList() {
+            const fileList = document.getElementById('file-list');
+            const fileDetails = document.getElementById('file-details');
+            
+            let html = '';
+            
+            if (loadedFiles.config) {
+                const sim = loadedFiles.config.simulation || {};
+                html += `<div class="file-item">
+                    <span class="file-name">Config:</span>
+                    <span class="file-size">${sim.total_steps || 0} steps</span>
+                </div>`;
+            }
+            
+            if (loadedFiles.roadnet) {
+                html += `<div class="file-item">
+                    <span class="file-name">Roadnet:</span>
+                    <span class="file-size">${loadedFiles.roadnet.intersections?.length || 0} intersections</span>
+                </div>`;
+            }
+            
+            if (loadedFiles.replay) {
+                if (typeof loadedFiles.replay === 'string') {
+                    html += `<div class="file-item">
+                        <span class="file-name">Replay (TXT):</span>
+                        <span class="file-size">${loadedFiles.replay.split('\n').length} lines</span>
+                    </div>`;
+                } else {
+                    html += `<div class="file-item">
+                        <span class="file-name">Replay (JSON):</span>
+                        <span class="file-size">${loadedFiles.replay.steps?.length || 0} steps</span>
+                    </div>`;
+                }
+            }
+            
+            if (loadedFiles.gat) {
+                html += `<div class="file-item">
+                    <span class="file-name">GAT:</span>
+                    <span class="file-size">${loadedFiles.gat.attention_weights?.length || 0} entries</span>
+                </div>`;
+            }
+            
+            fileDetails.innerHTML = html;
+            fileList.style.display = 'block';
+        }
+        
+        function startSimulator() {
+            if (Object.keys(loadedFiles).length === 0 || !loadedFiles.config) {
+                showStatus('❌ Please load required files first (config, roadnet, replay)', true);
+                return;
+            }
+            
+            // Ensure data is stored in localStorage with correct structure
+            localStorage.setItem('cityflow_uploaded_files', JSON.stringify(uploadedData));
+            localStorage.setItem('cityflow_use_uploaded', 'true');
+            
+            // Also store individual files for easier access
+            if (uploadedData.config) {
+                localStorage.setItem('cityflow_config', JSON.stringify(uploadedData.config));
+            }
+            if (uploadedData.roadnet) {
+                localStorage.setItem('cityflow_roadnet', JSON.stringify(uploadedData.roadnet));
+            }
+            if (uploadedData.replay) {
+                localStorage.setItem('cityflow_replay', JSON.stringify(uploadedData.replay));
+            }
+            // GAT is optional
+            if (uploadedData.gat) {
+                localStorage.setItem('cityflow_gat', JSON.stringify(uploadedData.gat));
+            } else {
+                localStorage.removeItem('cityflow_gat');
+            }
+            
+            // Hide empty state, show iframe
+            document.getElementById('empty-state').style.display = 'none';
+            const iframe = document.getElementById('simulator-frame');
+            iframe.style.display = 'block';
+            
+            // Load simulator in same window using iframe
+            iframe.src = 'frontend/index.html';
+            
+            showStatus('✅ Simulator started in center panel');
+        }
+        
+        function reloadSimulator() {
+            const iframe = document.getElementById('simulator-frame');
+            if (iframe.style.display !== 'none') {
+                iframe.src = iframe.src;
+                showStatus('🔄 Simulator reloaded');
+            }
+        }
+        
+        function useDefaultFiles() {
+            // Use default files from data directory
+            localStorage.setItem('cityflow_use_uploaded', 'false');
+            
+            document.getElementById('empty-state').style.display = 'none';
+            const iframe = document.getElementById('simulator-frame');
+            iframe.style.display = 'block';
+            iframe.src = 'frontend/index.html';
+            
+            showStatus('✅ Using default files');
+        }
+        
+        function clearFiles() {
+            loadedFiles = {};
+            uploadedData = {};
+            localStorage.removeItem('cityflow_uploaded_files');
+            localStorage.removeItem('cityflow_use_uploaded');
+            
+            document.getElementById('config-file').value = '';
+            document.getElementById('roadnet-file').value = '';
+            document.getElementById('replay-file').value = '';
+            document.getElementById('gat-file').value = '';
+            
+            document.getElementById('file-list').style.display = 'none';
+            
+            // Reset simulator
+            document.getElementById('empty-state').style.display = 'flex';
+            document.getElementById('simulator-frame').style.display = 'none';
+            
+            showStatus('🗑️ Files cleared');
+        }
+        
+        // Load files from localStorage on page load
+        window.addEventListener('load', () => {
+            const stored = localStorage.getItem('cityflow_uploaded_files');
+            if (stored) {
+                try {
+                    uploadedData = JSON.parse(stored);
+                    loadedFiles = uploadedData;
+                    showFileList();
+                    showStatus('📁 Previously uploaded files found');
+                } catch (error) {
+                    console.error('Error loading stored files:', error);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

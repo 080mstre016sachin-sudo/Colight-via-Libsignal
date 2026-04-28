@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<additionalFile>
+    <!-- Traffic Light Definitions for CityFlow/CoLight -->
+    <!-- Signal timings match config.json: 4 phases, 3s yellow, 30s green per phase -->
+    
+    <!-- Kandevtasthan Intersection -->
+    <tlLogic id="Kandevtasthan" type="actuated" programID="0" offset="0">
+        <phase duration="30" state="GGGGrrrr"/>
+        <phase duration="3" state="yyyyrrrr"/>
+        <phase duration="30" state="rrrrGGGG"/>
+        <phase duration="3" state="rrrryyyy"/>
+        <phase duration="30" state="GGrrrrGG"/>
+        <phase duration="3" state="yyrrrryy"/>
+        <phase duration="30" state="rrGGrrGG"/>
+        <phase duration="3" state="rryyrryy"/>
+    </tlLogic>
+    
+    <!-- Kesharmahal Intersection -->
+    <tlLogic id="Kesharmahal" type="actuated" programID="0" offset="0">
+        <phase duration="30" state="GGGGrrrr"/>
+        <phase duration="3" state="yyyyrrrr"/>
+        <phase duration="30" state="rrrrGGGG"/>
+        <phase duration="3" state="rrrryyyy"/>
+        <phase duration="30" state="GGrrrrGG"/>
+        <phase duration="3" state="yyrrrryy"/>
+        <phase duration="30" state="rrGGrrGG"/>
+        <phase duration="3" state="rryyrryy"/>
+    </tlLogic>
+    
+    <!-- Pulchowk North Intersection -->
+    <tlLogic id="Pulchowk_North" type="actuated" programID="0" offset="0">
+        <phase duration="30" state="GGGGrrrr"/>
+        <phase duration="3" state="yyyyrrrr"/>
+        <phase duration="30" state="rrrrGGGG"/>
+        <phase duration="3" state="rrrryyyy"/>
+        <phase duration="30" state="GGrrrrGG"/>
+        <phase duration="3" state="yyrrrryy"/>
+        <phase duration="30" state="rrGGrrGG"/>
+        <phase duration="3" state="rryyrryy"/>
+    </tlLogic>
+    
+    <!-- Pulchowk South Intersection -->
+    <tlLogic id="Pulchowk_South" type="actuated" programID="0" offset="0">
+        <phase duration="30" state="GGGGrrrr"/>
+        <phase duration="3" state="yyyyrrrr"/>
+        <phase duration="30" state="rrrrGGGG"/>
+        <phase duration="3" state="rrrryyyy"/>
+        <phase duration="30" state="GGrrrrGG"/>
+        <phase duration="3" state="yyrrrryy"/>
+        <phase duration="30" state="rrGGrrGG"/>
+        <phase duration="3" state="rryyrryy"/>
+    </tlLogic>
+    
+    <!-- Thapathali Intersection -->
+    <tlLogic id="Thapathali" type="actuated" programID="0" offset="0">
+        <phase duration="30" state="GGGGrrrr"/>
+        <phase duration="3" state="yyyyrrrr"/>
+        <phase duration="30" state="rrrrGGGG"/>
+        <phase duration="3" state="rrrryyyy"/>
+        <phase duration="30" state="GGrrrrGG"/>
+        <phase duration="3" state="yyrrrryy"/>
+        <phase duration="30" state="rrGGrrGG"/>
+        <phase duration="3" state="rryyrryy"/>
+    </tlLogic>
+</additionalFile>

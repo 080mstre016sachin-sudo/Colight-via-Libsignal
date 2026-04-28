@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Data Loading Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #1a1a2e; color: white; }
+        .test-result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background: #4CAF50; }
+        .error { background: #f44336; }
+        .info { background: #2196F3; }
+    </style>
+</head>
+<body>
+    <h1>CityFlow Data Loading Test</h1>
+    <div id="results"></div>
+
+    <script>
+        async function testDataLoading() {
+            const results = document.getElementById('results');
+            const files = [
+                'data/config.json',
+                'data/roadnet_log.json',
+                'data/baseline_replay.json',
+                'data/gat_replay.json',
+                'data/gat_attention.json',
+                'data/flow.json'
+            ];
+
+            results.innerHTML = '<div class="test-result info">Testing data file loading...</div>';
+
+            for (const file of files) {
+                try {
+                    const response = await fetch(file);
+                    if (response.ok) {
+                        const data = await response.json();
+                        const size = JSON.stringify(data).length;
+                        results.innerHTML += `<div class="test-result success">✅ ${file} - Loaded successfully (${(size/1024).toFixed(1)} KB)</div>`;
+                        
+                        // Show sample data structure
+                        if (file === 'data/config.json') {
+                            results.innerHTML += `<div class="test-result info">📋 Config: ${data.simulation.total_steps} steps, ${data.intersections.count} intersections</div>`;
+                        } else if (file === 'data/baseline_replay.json') {
+                            results.innerHTML += `<div class="test-result info">📋 Baseline: ${data.steps?.length || 0} steps, ${data.vehicles || 0} vehicles</div>`;
+                        } else if (file === 'data/gat_replay.json') {
+                            results.innerHTML += `<div class="test-result info">📋 GAT: ${data.steps?.length || 0} steps, ${data.vehicles || 0} vehicles</div>`;
+                        }
+                    } else {
+                        results.innerHTML += `<div class="test-result error">❌ ${file} - HTTP ${response.status}: ${response.statusText}</div>`;
+                    }
+                } catch (error) {
+                    results.innerHTML += `<div class="test-result error">❌ ${file} - Error: ${error.message}</div>`;
+                }
+            }
+
+            results.innerHTML += '<div class="test-result info">🔍 Check browser console (F12) for detailed error messages if any files failed to load.</div>';
+        }
+
+        // Run test when page loads
+        window.addEventListener('load', testDataLoading);
+    </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "interval": 1,
+  "seed": 42,
+  "dir": ".",
+  "roadnetFile": "roadnet.json",
+  "flowFile": "flow.json",
+  "rlTrafficLight": true,
+  "laneChange": false,
+  "gui": false,
+  "saveReplay": true,
+  "replayLogFile": "replay.txt",
+  "roadnetLogFile": "roadnet_log.json",
+  "threadNum": 4,
+  "start_time": 28800,
+  "end": 36000
+}

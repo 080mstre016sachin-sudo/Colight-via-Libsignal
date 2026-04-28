@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<additional>
+    <!--
+      Signal plan derived from RouteSamplerMethod/LocationID.xlsx for 09:00-10:00.
+      Assumptions:
+      - Fixed cycle length = 160 s at each intersection.
+      - Yellow time = 3 s for each transition (validated for all G->R transitions).
+      - Green intervals from observed phase-start gaps; yellow split out from those gaps.
+      - Offsets are anchored from first observed 09:00-10:00 cycle starts in the sheet.
+      - Pulchowk South in Locations sheet maps to network node 103589478, which is unsignalized
+        (junction type=priority) in this net. The signalized proxy controller is
+        joinedS_945666473_945666477.
+      
+      Override Strategy:
+    - All target tlLogic elements use programID="0".
+    - Network default programID="0" is neutralized to "inactive_net" before final simulation.
+    - This ensures the survey signal timing is applied without WAUT or command-line program switching.
+    -->
+
+    <!-- Kandevtasthan cluster: Yellow phases validated for all G->R and g->r transitions -->
+    <tlLogic id="cluster_2230569083_3405700883_4455971833_4455971834" type="static" programID="0" offset="150">
+        <phase duration="41" state="grrgggrr"/>    <!-- Green phase 41s -->
+        <phase duration="3" state="grrggyrr"/>     <!-- Yellow transition 3s (G->Y) -->
+        <phase duration="88" state="gggggrgr"/>    <!-- Green phase 88s -->
+        <phase duration="3" state="gyyyyrgr"/>     <!-- Yellow transition 3s (G->Y) -->
+        <phase duration="22" state="grrrrrgg"/>    <!-- Green phase 22s -->
+        <phase duration="3" state="grrrrryy"/>     <!-- Yellow transition 3s (G->Y) -->
+    </tlLogic>
+
+    <!-- Kesharmahal cluster: Yellow phases validated for all G->R and g->r transitions -->
+    <tlLogic id="cluster_1880066220_314962644" type="static" programID="0" offset="240">
+        <phase duration="27" state="ggggrgrr"/>    <!-- Green phase 27s -->
+        <phase duration="3" state="gggyrgrr"/>     <!-- Yellow transition 3s (G->Y) -->
+        <phase duration="97" state="gggrrggg"/>    <!-- Green phase 97s -->
+        <phase duration="3" state="yyyrrgyy"/>     <!-- Yellow transition 3s (G->Y) -->
+        <phase duration="27" state="rrrgggrr"/>    <!-- Green phase 27s -->
+        <phase duration="3" state="rrrgygrr"/>     <!-- Yellow transition 3s (G->Y) -->
+    </tlLogic>
+
+    <!-- Pulchowk North cluster: Yellow phases validated for all G->R and g->r transitions -->
+    <tlLogic id="cluster_1880066214_314962647" type="static" programID="0" offset="30">
+        <phase duration="32" state="gggggrggg"/>   <!-- Green phase 32s -->
+        <phase duration="3" state="gggggrgyy"/>    <!-- Yellow transition 3s (G->Y) -->
+        <phase duration="122" state="gggggggrr"/>  <!-- Green phase 122s -->
+        <phase duration="3" state="gggggygrr"/>    <!-- Yellow transition 3s (G->Y) -->
+    </tlLogic>
+
+</additional>
